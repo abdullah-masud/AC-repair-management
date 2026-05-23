@@ -116,7 +116,7 @@ async function signIn(email, password) {
   if (!hasSupabaseConfig) {
     const store = getLocalStore();
     const user = store.profiles.find((item) => item.email.toLowerCase() === email.toLowerCase());
-    if (!user || password.length < 4) throw new Error("Use admin@demo.com or employee@demo.com with any 4+ character password.");
+    if (!user || password.length < 4) throw new Error("Invalid email or password.");
     localStorage.setItem("ac-demo-user", JSON.stringify(user));
     return user;
   }
@@ -323,8 +323,8 @@ function AuthShell() {
 }
 
 function Login({ onLogin }) {
-  const [email, setEmail] = useState("admin@demo.com");
-  const [password, setPassword] = useState("demo1234");
+  const [email, setEmail] = useState(() => localStorage.getItem("ac-remembered-email") || "");
+  const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const navigate = useNavigate();
@@ -335,6 +335,7 @@ function Login({ onLogin }) {
     setError("");
     try {
       const user = await signIn(email, password);
+      localStorage.setItem("ac-remembered-email", email.trim());
       onLogin(user);
       navigate("/dashboard");
     } catch (err) {
@@ -370,7 +371,7 @@ function Login({ onLogin }) {
           <div className="mb-6">
             <h2 className="text-2xl font-bold">Sign in</h2>
             <p className="mt-1 text-sm text-slate-500">
-              {hasSupabaseConfig ? "Using Supabase production auth." : "Demo mode until Supabase keys are added."}
+              Enter your account email and password.
             </p>
           </div>
 
@@ -390,13 +391,7 @@ function Login({ onLogin }) {
             {busy ? "Signing in..." : "Login"}
           </button>
 
-          {!hasSupabaseConfig && (
-            <div className="mt-5 rounded bg-slate-50 p-3 text-sm text-slate-600">
-              Demo admin: admin@demo.com<br />
-              Demo employee: employee@demo.com<br />
-              Password: any 4+ characters
-            </div>
-          )}
+          <p className="mt-4 text-center text-xs text-slate-500">Your email will be remembered on this device.</p>
         </form>
       </section>
     </main>
